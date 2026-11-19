@@ -61,3 +61,23 @@ class ReedSolomon:
         paridad = [0] * (nsym - len(resto.coeffs)) + resto.coeffs
 
         return list(msg) + paridad                     # mensaje + paridad
+
+
+    def matriz_paridad(self):
+
+        nsym = self.n - self.k
+        M = []
+
+        for b in range(8 * self.k):                      # 224 filas
+            
+            msg = [0] * self.k
+            msg[self.k - 1 - b // 8] = 1 << (b % 8)      # solo el bit b en 1
+            par = self.codificador(msg)[self.k:]         # 16 símbolos de paridad
+            par_int = 0
+
+            for s in par:
+                par_int = (par_int << 8) | s             # 128 bits, primer símbolo arriba
+            M.append([(par_int >> j) & 1 for j in range(8 * nsym)])
+
+
+        return M

@@ -100,3 +100,17 @@ if codeword[28:] == paridad_esperada:
 else:
     print("* No, la paridad obtenida NO coincide con la paridad esperada.")
 
+
+"""
+
+"""
+
+
+M = rs.matriz_paridad()
+
+unos = sum(sum(fila) for fila in M)
+xors = sum(max(sum(M[b][j] for b in range(len(M))) - 1, 0) for j in range(len(M[0])))
+
+print("Tamaño:", len(M), "x", len(M[0]))
+print("Unos:", unos, f"({100 * unos / (len(M) * len(M[0])):.1f} %)")
+print("XOR de 2 entradas sin compartir términos:", xors)
