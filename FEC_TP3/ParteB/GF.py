@@ -85,15 +85,29 @@ class GF:
         return n
 
 
+    def buscar_exponente(self, valor:int) -> int:
+        alfa=0x02
+
+        for i in range (self.mask):
+            if self.pot(alfa,i) == valor:
+                return i
+
+        return None
+
+
+
 
 #------------------Polinomios sobre GF(2^m)----------------------------
 class GFPoly:
     def __init__(self, gf: GF, coeffs: list[int]):
         
-        #Representa un polinomio con coeficientes en GF(2^m).
-        # Parámetro gf: Instancia de la clase GF.
-        # Parámetro coeffs: Lista de coeficientes en orden decreciente de grado [a_n, ..., a_0].
+        """
+        Representa un polinomio con coeficientes en GF(2^m).
+        Parámetro gf: Instancia de la clase GF.
+        Parámetro coeffs: Lista de coeficientes en orden decreciente de grado [a_n, ..., a_0].
         
+        """
+
         self.gf = gf
 
         # Validar que cada elemento sea un elemento válido del campo GF(2^m)
@@ -213,7 +227,7 @@ class GFPoly:
         return res
 
 
-    #Raíces
+    #Factores:
     @classmethod
     def desde_raices(cls, gf: GF, raices: list[int]) -> "GFPoly":
 
@@ -224,7 +238,7 @@ class GFPoly:
         for r in raices:
             gf.validar_elemento(r)
             term = cls(gf, [1, r]) #Crea el factor (X+r)
-            poly = poly * term
+            poly = poly.producto(term)
         return poly
 
 
@@ -236,7 +250,7 @@ class GFPoly:
 
 
     #Derivada formal del polinomio
-    def derivada(self) -> "GFPoly":
+    def derivada_formal(self) -> "GFPoly":
         if self.grado <= 0:
             return GFPoly(self.gf, [0])
 
