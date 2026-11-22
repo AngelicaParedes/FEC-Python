@@ -1,6 +1,7 @@
 from GF import *
 from ReedSolomon import ReedSolomon
 
+
 pol_pri_gf8_bin="00011101"
 primitivo_gf8=int(pol_pri_gf8_bin,2)
 
@@ -9,7 +10,7 @@ gf8=GF(m=8,p_x=primitivo_gf8)
 #---------------------------------------Ejericio 6------------------------------------------------
 print("\n================== Probando Ejercicio 6 ==================\n")
 
-rs=ReedSolomon(gf8, 44, 28)
+rs=ReedSolomon(gf8, 44, 28,0,2)
 
 """
 1) Construccion del polinomio generador del código Reed-Solomon (44,28) sobre GF(2^8)
@@ -62,6 +63,8 @@ else:
     else: 
         print(f"El polinomio generador calculado coincide con el polinomio generador del Anexo A\n\n")
 
+
+
 """
 Codificación de un mensaje de 28 símbolos en GF(2^8) usando el código Reed-Solomon (44,28)
 
@@ -101,7 +104,13 @@ else:
     print("* No, la paridad obtenida NO coincide con la paridad esperada.")
 
 
+
+
+
 """
+1. Obtener la matriz binaria de 224 x 128 
+2. Indicar cuantos 1s tiene la matriz
+3. Indicar cuantas compuertas XOR de 2 Entradas hacen falta para calcualar los 128 bits sin compartir terminos
 
 """
 
@@ -114,3 +123,4 @@ xors = sum(max(sum(M[b][j] for b in range(len(M))) - 1, 0) for j in range(len(M[
 print("Tamaño:", len(M), "x", len(M[0]))
 print("Unos:", unos, f"({100 * unos / (len(M) * len(M[0])):.1f} %)")
 print("XOR de 2 entradas sin compartir términos:", xors)
+
