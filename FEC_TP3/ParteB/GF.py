@@ -1,3 +1,4 @@
+
 class GF:
     def __init__(self, m: int, p_x: int):
         
@@ -68,7 +69,10 @@ class GF:
             raise ZeroDivisionError("División por cero no permitida en GF(2^m).")
         return self.mul(a, self.inv(b))
 
-#Orden de un elemento a en GF(2^m): el menor entero positivo n tal que a^n = 1.
+
+    """Orden de un elemento a en GF(2^m): 
+    El menor entero positivo n tal que a^n = 1.
+    """
     def orden_de_elemento(self, a: int) -> int:
         self.validar_elemento(a)
         if a == 0:
@@ -93,6 +97,22 @@ class GF:
                 return i
 
         return None
+
+    def buscar_entero(self,exponente:int)->int:
+        alfa=0x02
+
+        for i in range(self.mask):
+            A=self.pot(alfa,i)
+            if i==exponente:
+                return A
+
+        return None
+
+    #Matriz x una constante
+    def matriz_mul_cte(self,c:int) ->list [list[int]]:
+        self.validar_elemento(c)
+        columnas = [ self.mul (c , 1<< j) for j in range (self.m)] #c*α^j
+        return [[(columnas[j]>>i) & 1 for j in range (self.m)] for i in range (self.m)]
 
 
 
@@ -173,8 +193,8 @@ class GFPoly:
             raise ZeroDivisionError("División entera por el polinomio nulo.")
 
         if self.grado < other.grado:
-            print(f"El grado del polinomio F(X)=({other}) es {other.grado}")
-            print(f"menor que el grado del divisor G(X)={self} el cual es {self.grado}")
+            print(f"El grado del polinomio F(X)=({self}) es {self.grado}")
+            print(f"menor que el grado del divisor G(X)={other} el cual es {other.grado}")
             return GFPoly(self.gf, [0]), GFPoly(self.gf, self.coeffs)
 
         rem = list(self.coeffs)
@@ -200,7 +220,7 @@ class GFPoly:
         return GFPoly(self.gf, cociente), GFPoly(self.gf, rem)
 
     
-
+    #Cociente:
     def floordiv(self, other: "GFPoly") -> "GFPoly":
         return self.divmod(other)[0]
     
@@ -227,11 +247,11 @@ class GFPoly:
         return res
 
 
-    #Factores:
+    """
+    #Construye el polinomio P(x)=(x - r1)(x - r2)... a partir de una lista de raíces.
+    """
     @classmethod
     def desde_raices(cls, gf: GF, raices: list[int]) -> "GFPoly":
-
-        #Construye el polinomio P(x)=(x - r1)(x - r2)... a partir de una lista de raíces.
 
         poly = cls(gf, [1])  # Polinomio unitario P(x) = 1
 
@@ -242,8 +262,25 @@ class GFPoly:
         return poly
 
 
+    """
+    Calcula el producto: (alfa x +1)
+    """
+    @classmethod
+    def factor_x(cls, gf: GF, raices: list[int]) -> "GFPoly":
+
+        #Construye el polinomio P(x)=(x - r1)(x - r2)... a partir de una lista de raíces.
+
+        poly = cls(gf, [1])  # Polinomio unitario P(x) = 1
+
+        for r in raices:
+            gf.validar_elemento(r)
+            term = cls(gf, [r, 1]) #Crea el factor (rX+1)
+            poly = poly.producto(term)
+        return poly
+
+
     #Igualdad
-    def eq(self, other: object) -> bool:
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, GFPoly):
             return False
         return self.gf == other.gf and self.coeffs == other.coeffs
