@@ -142,7 +142,7 @@ class ReedSolomon:
      A) Polinomio Localizador de Errores
      B) Polinomio Evaluador
     """
-    def euclides(self,sindrome: list, cant_borrados: int = None)-> tuple["GFPoly","GFPoly"]:
+    def euclides(self,sindrome: list, cant_borrados: int = None)-> tuple[list,list]:
 
         poly_sg=GFPoly(self.gf, sindrome)
 
@@ -364,7 +364,7 @@ class ReedSolomon:
 
 
     """
-    5. Clasificacion
+    5. Clasificacion de borrados y errores
     """
     def clasificacion(self, patron_de_error: list, posicion_de_borrados:list):
 
@@ -408,6 +408,7 @@ class ReedSolomon:
        
         if all(s==0 for s in sindrome):
             msg=rx[:self.k]
+            print("\nLa palabra recibida llego BIEN!")
             return msg, [0]*self.n,False, False
 
         """
@@ -424,7 +425,7 @@ class ReedSolomon:
 
             # deg σ > t
             if poly_sigma.grado>self.t:      
-                print("RECHAZADO: grado sigma superior a t")
+                print("\nRECHAZADO: grado sigma superior a t")
                 return None, None, False, True
             
             #Busqueda de Chien
@@ -432,12 +433,12 @@ class ReedSolomon:
 
             # deg σ ≠ ν
             if poly_sigma.grado!= len(raiz_sigma):
-                print("RECHAZADO: cantidad de raíces diferente al grado")
+                print("\nRECHAZADO: cantidad de raíces diferente al grado")
                 return None, None, False, True
 
             #Raices repetidas:
             if len(raiz_sigma) != len(set(raiz_sigma)):
-                print("RECHAZADO: raíces repetidas")
+                print("\nRECHAZADO: raíces repetidas")
                 return None, None, False, True
 
             #Forney:
