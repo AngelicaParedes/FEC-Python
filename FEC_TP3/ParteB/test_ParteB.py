@@ -267,215 +267,311 @@ def prueba_Ej6():
 
 def prueba_Ej7():
     print("\n================== Probando Ejercicio 7 ==================\n")
-    #pol_pri_gf4_bin="0011"
-    #primitivo_gf4=int(pol_pri_gf4_bin,2)
-    #gf4=GF(m=4,p_x=primitivo_gf4)
-
-    #rs=ReedSolomon(gf4, 15, 9,0,2)
-
-    #rs1_coeff= [int(c, 16) for c in "52D0AF17CB1EE64"]
-    #rs2_coeff=[int(c,16) for c in "56D09F171B1E06F"]
-    #rs3_coeff=[int(c,16) for c in "52009F97C01E0C4"]
-    #posiciones_borrados=[5,12]
-
-
+    
     pol_pri_gf8_bin="00011101"
     primitivo_gf8=int(pol_pri_gf8_bin,2)
     gf8=GF(m=8,p_x=primitivo_gf8) 
+
     rs=ReedSolomon(gf8,44, 28,0,2)
+
+    """
+    Mensaje del Ejercicio 6, 
+        A) Sin Errores
+        B) Con dos errores en la posicion 17 y 10
+        C) Con dos errores en la posicion 17 y 10, y dos borrados en las posiciones 5 y 12
+    """
+
+    #A) Sin Errores:
     rx=[ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
          0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,0x10, 0x11, 0x12, 0x13, 
-         0x14, 0x15, 0x16, 0x17,0x18, 0x19, 0x1B, 0x1B, 0XE8, 0X9B,
+         0x14, 0x15, 0x16, 0x17,0x18, 0x19, 0x1A, 0x1B, 0XE8, 0X9B,
          0XBB, 0X6A, 0X6F, 0X00, 0X3E, 0X3E,0XC9, 0X7B, 0XC7, 0X1E, 
-                 0X8E, 0X75, 0X65, 0X38]
+         0X8E, 0X75, 0X65, 0X38]
+
     """
     1. Calculo de Sindromes:
     """
     sindrome=rs.sindrome(rx)
-    print (sindrome)
-
-    print(f"\n▷ Polinomio Sindrome: \n\tS(x)={GFPoly(gf8, sindrome)}")
+    
+    print(f"▷ Polinomio Sindrome: \n\tS(x)={GFPoly(gf8, sindrome)}")
     print("\nLos sindromes son:", 
             " ".join(f"\n\t*S{i} = α^{gf8.buscar_exponente(c)} = {c}" 
             for i,c in enumerate(reversed(sindrome))))
+
+    msg, patron, correccion, no_corregible= rs.decodificador(rx)
+
+    
+    if correccion:
+        print("\nLa palabra recibida presento errores!")
+        print("PALABRA RECIBIDA CORREGIDA")
+        
+    if no_corregible:
+        print("NO_CORREGIBLE: La palabra recibida no se puede corregir")
+        print("Presento algun problema de capacidad de correccion")
+
+    print(f"\n▷ El patron de error es e(x)= {GFPoly(gf8,patron)}")
+    print("\nLos coeficientes del patron de error son:",
+            " ".join(f"\n\t *e_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(patron)) if c!=0))
+        
+    print("\n========== MENSAJE DECODIFICADO =========")
+    print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf8,msg)}")
+    print("\nLos coeficientes son:",
+            " ".join(f"\n\t *m_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(msg))))
+
+    
+
+    #B) Con dos errores en las posiciones 17 y 10
+
+    print("\n\n================== CON DOS ERRORES ==================")
+    rx1=[ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
+         0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,0x10, 0x11, 0x12, 0x13, 
+         0x14, 0x15, 0x16, 0x17,0x18, 0x19, 0x1B, 0x1B, 0XE8, 0X9B,
+         0XBB, 0X6A, 0X6F, 0X05, 0X3E, 0X3E,0XC9, 0X7B, 0XC7, 0X1E, 
+         0X8E, 0X75, 0X65, 0X38]
+    
+         
+    """
+    1. Calculo de Sindromes:
+    """
+    sindrome1=rs.sindrome(rx1)
+
+    print(f"\n▷ Polinomio Sindrome: \n\tS(x)={GFPoly(gf8, sindrome1)}")
+    print("\nLos sindromes son:", 
+            " ".join(f"\n\t*S{i} = α^{gf8.buscar_exponente(c)} = {c}" 
+            for i,c in enumerate(reversed(sindrome1))))
 
     """
     2. Algoritmo de Euclides:
         * Polinomio Localizador de Errores
         * Polinomio Evaluador de Errores
     """
-    zo, sigma= rs.euclides(sindrome,0)
+    zo1, sigma1= rs.euclides(sindrome1)
 
-    print(f"\n▷ Polinomio Localizador de Errores: \n\tSigma(x)={GFPoly(gf8, sigma)}")
-    print("Los coeficiente σ_i son:",
+    print(f"\n▷ Polinomio Localizador de Errores: \n\tSigma(x)={GFPoly(gf8, sigma1)}")
+    print("\nLos coeficiente σ_i son:",
             " ".join (f"\n\tσ_{j} = α^{gf8.buscar_exponente(c)} = {c} "
-            for j,c in enumerate(reversed(sigma))))
+            for j,c in enumerate(reversed(sigma1))))
     
-    print(f"\n▷ Polinomio Evaluador de Errores: \n\tZo(x)={GFPoly(gf8,zo)}")
-    print("Los coeficiente Zo_i son:",
-            " ".join (
-            f"\n\t Zo_{j} = α^{gf8.buscar_exponente(c)} = {c}"
-            for j,c in enumerate(reversed(zo))))
+    print(f"\n▷ Polinomio Evaluador de Errores: \n\tZo(x)={GFPoly(gf8,zo1)}")
+    print("\nLos coeficiente Zo_i son:",
+            " ".join (f"\n\t Zo_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(zo1))))
 
 
     """
     3. Busqueda de Chien:
     """
-    posicion_alfa_exp,raiz_sigma= rs.busq_chien(sigma)
+    posicion_alfa_exp1,raiz_sigma1= rs.busq_chien(sigma1)
 
     print("\n▷ Las Raices de Sigma (x) son :", 
-        " ".join(
-        f"\n\t*α^{gf8.buscar_exponente(c)} = {c} " 
-        for c in raiz_sigma))
+        " ".join(f"\n\t*α^{gf8.buscar_exponente(c)} = {c} " 
+        for c in raiz_sigma1))
                 
     print("\n▷ Determinamos las posiciones: ", 
             " ".join (
-            f"\n\t * 1/α^{gf8.buscar_exponente(raiz_sigma[k])} = α^{c} "
-            f"=> Posicion {posicion_alfa_exp[k]}" 
-            for k,c in enumerate(posicion_alfa_exp)))
+            f"\n\t * 1/α^{gf8.buscar_exponente(raiz_sigma1[k])} = α^{c} "
+            f"=> Posicion {posicion_alfa_exp1[k]}" 
+            for k,c in enumerate(posicion_alfa_exp1)))
 
     """
     4. Forney:
     """
-    patron_de_error= rs.forney_borrados_errores (sigma, zo)
+    patron_de_error1= rs.forney_borrados_errores (sigma1, zo1)
 
-    print(f"\n▷ El patron de error es e(x)= {GFPoly(gf8,patron_de_error)}")
-    print("Los coeficientes del patron de error son:",
-            " ".join(
-           f"\n\t *e_{j} = α^{gf8.buscar_exponente(c)} = {c}"
-          for j,c in enumerate(reversed(patron_de_error)) if c!=0))
+    print(f"\n▷ El patron de error es e(x)= {GFPoly(gf8,patron_de_error1)}")
+    print("\nLos coeficientes del patron de error son:",
+            " ".join(f"\n\t *e_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+          for j,c in enumerate(reversed(patron_de_error1)) if c!=0))
 
     """
     5. Decodificador
     """
-    msg, patron, correccion, no_corregible= rs.decodificador(rx)
-    #print(msg)
+    msg1, patron1, correccion1, no_corregible1= rs.decodificador(rx1)
+
+    if correccion1:
+        print("\nLa palabra recibida presento errores!")
+        print("PALABRA RECIBIDA CORREGIDA")
     
-    #print("\n========== MENSAJE DECODIFICADO =========")
-    #print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf4,msg)}")
-    #print("Los coeficientes son:",
-               #" ".join(f"\n\t *m_{j} = α^{gf4.buscar_exponente(c)} = {c}"
-                #for j,c in enumerate(reversed(msg))))
+    if no_corregible1:
+        print("NO_CORREGIBLE: La palabra recibida no se puede corregir")
+        print("Presento algun problema de capacidad de correccion")
+
     
-    #print(f"El codigo de corrigio:{correccion}")
+    print("\n========== MENSAJE DECODIFICADO =========")
+    print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf8,msg1)}")
+    print("\nLos coeficientes son:",
+            " ".join(f"\n\t *m_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(msg1))))
+    
 
 
     #========================= BORRADOS ============================
+
+    #C) Borrados en las posiciones 5 y 12
     print("\n========================= BORRADOS ============================")
+
+    rx2=[ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
+          0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,0x10, 0x11, 0x12, 0x13, 
+          0x14, 0x15, 0x16, 0x17,0x18, 0x19, 0x1B, 0x1B, 0XE8, 0X9B,
+          0XBB, 0X00, 0X6F, 0X05, 0X3E, 0X3E,0XC9, 0X7B, 0X00, 0X1E, 
+          0X8E, 0X75, 0X65, 0X38]
+    
+    posiciones_borrados=[5,12]
 
     """
     1. Calculo de Sindromes:
     """
-    """
-    sindrome3=rs.sindrome(rs3_coeff)
+    sindrome2=rs.sindrome(rx2)
         
-    print(f"\n1. Polinomio Sindrome: \n\tS(x)={GFPoly(gf4, sindrome3)}")
+    print(f"\n1. Polinomio Sindrome: \n\tS(x)={GFPoly(gf8, sindrome2)}")
     print("\n▷ Los sindromes son:", 
-            " ".join(f"\n\t*S{i} = α^{gf4.buscar_exponente(c)} = {c}" 
-            for i,c in enumerate(reversed(sindrome3))))
-"""
+            " ".join(f"\n\t*S{i} = α^{gf8.buscar_exponente(c)} = {c}" 
+            for i,c in enumerate(reversed(sindrome2))))
+
     """
     2. Polinomio Localizador de Borrados:
     """
 
-    """
     loc_borrados=rs.localizador_borrados(posiciones_borrados)
-    print(f"\n2. Polinomio Localizador de borrados: \n\tΓ(x)={GFPoly(gf4,loc_borrados)}")
+    print(f"\n2. Polinomio Localizador de borrados: \n\tΓ(x)={GFPoly(gf8,loc_borrados)}")
     print("\n▷ Los coeficientes son:", 
-          " ". join(f"\n\tΓ_{j} = α^{gf4.buscar_exponente(c)} = {c}" 
+          " ". join(f"\n\tΓ_{j} = α^{gf8.buscar_exponente(c)} = {c}" 
             for j,c in enumerate(reversed(loc_borrados))))
-    """
+    
     """
     3. Sindrome Modificado:
     """
-    """
-    sindrome_modificado=rs.sindrome_mod(sindrome3,loc_borrados)
+    
+    sindrome_modificado=rs.sindrome_mod(sindrome2,loc_borrados)
 
-    print(f"\n3. Polinomio Sindrome Modificado: \n\tS(x)={GFPoly(gf4, sindrome_modificado)}")
+    print(f"\n3. Polinomio Sindrome Modificado: \n\tS(x)={GFPoly(gf8, sindrome_modificado)}")
     print("\n▷ Los coeficientes son:", 
-                " ".join(f"\n\t*T{i} = α^{gf4.buscar_exponente(c)} = {c}" 
+                " ".join(f"\n\t*T{i} = α^{gf8.buscar_exponente(c)} = {c}" 
                 for i,c in enumerate(reversed(sindrome_modificado))))
-    """
+    
 
     """
     4. Algoritmo de Euclides:
         #* Polinomio Localizador de Errores
         #* Polinomio Evaluador de Errores
     """
-    """
     
-    zo3, sigma3= rs.euclides(sindrome_modificado,2)
+    zo2, sigma2= rs.euclides(sindrome_modificado,2)
     
-    print(f"\n4. Polinomio Localizador de Errores: \n\tSigma(x)={GFPoly(gf4, sigma3)}")
+    print(f"\n4. Polinomio Localizador de Errores: \n\tSigma(x)={GFPoly(gf8, sigma2)}")
     print("\n▷ Los coeficiente σ_i son:",
-            " ".join (f"\n\tσ{j} = α^{gf4.buscar_exponente(c)} = {c} "
-            for j,c in enumerate(reversed(sigma3))))
+            " ".join (f"\n\tσ{j} = α^{gf8.buscar_exponente(c)} = {c} "
+            for j,c in enumerate(reversed(sigma2))))
         
-    print(f"\n5. Polinomio Evaluador de Errores: \n\tZo(x)={GFPoly(gf4,zo3)}")
+    print(f"\n5. Polinomio Evaluador de Errores: \n\tZo(x)={GFPoly(gf8,zo2)}")
     print("\n▷ Los coeficiente Zo_i son:",
             " ".join (
-            f"\n\t Zo_{j} = α^{gf4.buscar_exponente(c)} = {c}"
-            for j,c in enumerate(reversed(zo3))))
-    """
+            f"\n\t Zo_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(zo2))))
+    
     
     """
     5. Busqueda de Chien:
     """
-    """
-    posicion_alfa_exp3,raiz_sigma3= rs.busq_chien(sigma3)
+    
+    posicion_alfa_exp2,raiz_sigma2= rs.busq_chien(sigma2)
     
     print("\n6. Las Raices de Sigma (x) son :", 
-        " ".join( f"\n\t*α^{gf4.buscar_exponente(c)} = {c} " 
-        for c in raiz_sigma3))
+        " ".join( f"\n\t*α^{gf8.buscar_exponente(c)} = {c} " 
+        for c in raiz_sigma2))
                     
     print("\n7. Determinamos las posiciones: ", 
             " ".join (
-            f"\n\t * 1/α^{gf4.buscar_exponente(raiz_sigma3[k])} = α^{c} "
-            f"=> Posicion {posicion_alfa_exp3[k]}" 
-            for k,c in enumerate(posicion_alfa_exp3)))
-    """
+            f"\n\t * 1/α^{gf8.buscar_exponente(raiz_sigma2[k])} = α^{c} "
+            f"=> Posicion {posicion_alfa_exp2[k]}" 
+            for k,c in enumerate(posicion_alfa_exp2)))
+    
     """
     6. Polinomio Localizador Combinado:
     """
-    """
-    gamma=rs.localizador_comb(sigma3,loc_borrados)
-    print(f"\n8. Polinomio Localizador combinado es: \n\tψ(x)={GFPoly(gf4,gamma)}")
+    
+    gamma=rs.localizador_comb(sigma2,loc_borrados)
+    print(f"\n8. Polinomio Localizador combinado es: \n\tψ(x)={GFPoly(gf8,gamma)}")
     print("\n▷ Los coeficientes son:",
           " ".join(
-            f"\n\t* ψ_{j} = α^{gf4.buscar_exponente(c)} = {c}" 
+            f"\n\t* ψ_{j} = α^{gf8.buscar_exponente(c)} = {c}" 
              for j,c in enumerate(reversed(gamma))))
 
-    """
+    
     """
     # 7. Forney:
     """
-    """
-    patron_de_error= rs.forney_borrados_errores (gamma, zo3)
+    patron_de_error= rs.forney_borrados_errores (gamma, zo2)
     
-    print(f"\n9. El patron de error es e(x)= {GFPoly(gf4,patron_de_error)}")
+    print(f"\n9. El patron de error es e(x)= {GFPoly(gf8,patron_de_error)}")
     print("\n▷ Los coeficientes del patron de error son:",
-            " ".join(f"\n\t *e_{j} = α^{gf4.buscar_exponente(c)} = {c}"
+            " ".join(f"\n\t *e_{j} = α^{gf8.buscar_exponente(c)} = {c}"
             for j,c in enumerate(reversed(patron_de_error)) if c!=0))
-    """
+    
     """
     8. Clasificacion de borrados y errores:
     """
-     # rs.clasificacion(patron_de_error,posiciones_borrados)
+    rs.clasificacion(patron_de_error,posiciones_borrados)
 
     """
     9. Decodificador
     """
-    """
-    msg3, patron3, correccion3, no_corregible3= rs.decodificador(rs3_coeff,posiciones_borrados)
+    
+    msg2, patron2, correccion2, no_corregible2= rs.decodificador(rx2,posiciones_borrados)
+
+    if correccion2:
+        print("\nLa palabra recibida presento errores!")
+        print("PALABRA RECIBIDA CORREGIDA")
+        
+    if no_corregible2:
+        print("\nLa palabra recibida no se puede corregir")
+        print("Presento algun problema de capacidad de correccion")
 
     print("\n========== MENSAJE DECODIFICADO =========")
-    print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf4,msg3)}")
+    print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf8,msg2)}")
     print("Los coeficientes son:",
-           " ".join(f"\n\t *m_{j} = α^{gf4.buscar_exponente(c)} = {c}"
-            for j,c in enumerate(reversed(msg3))))
+           " ".join(f"\n\t *m_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(msg2))))
 
-    print(f"El codigo de corrigio:{correccion3}")
-    """
+    # ================ MAS DE 8 ERRORES =====================
+
+    print("\n ========================= MAS DE 8 ERRORES =======================")
+
+    #D) Con mas de 8 errores:
+    rx3=[ 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09,
+              0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F,0x10, 0x11, 0x12, 0x13, 
+              0x13, 0x14, 0x15, 0x17,0x18, 0x19, 0x1B, 0x1B, 0XE8, 0X9B,
+              0X1B, 0X07, 0X6F, 0X05, 0XE0, 0X3E,0XC9, 0X7B, 0X06, 0X1E, 
+              0X8E, 0X75, 0X65, 0X38]
+    
+    msg3, patron3, correccion3, no_corregible3= rs.decodificador(rx3)
+
+    if correccion3:
+        print("\nLa palabra recibida presento errores!")
+        print("PALABRA RECIBIDA CORREGIDA")
+            
+    if no_corregible3:
+        print("\nNO_CORREGIBLE: La palabra recibida no se puede corregir")
+        print("Presento algun problema de capacidad de correccion")
+        
+    print(f"\n9. El patron de error es e(x)= {GFPoly(gf8,patron3) if patron3 is not None else 'No disponible'}")
+    if patron3 is not None:
+        print("\n▷ Los coeficientes del patron de error son:",
+            " ".join(f"\n\t *e_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(patron3)) if c!=0 ))
+    else:
+        print("\n▷ No se dispone de los coeficientes ")
+    
+    print("\n========== MENSAJE DECODIFICADO =========")
+    print(f"\n▷ El mensaje decodificado es: \nm(x)= {GFPoly(gf8,msg3) if msg3 is not None else 'No disponible'}")
+    if msg3 is not None:
+         print("Los coeficientes son:",
+            " ".join(f"\n\t *m_{j} = α^{gf8.buscar_exponente(c)} = {c}"
+            for j,c in enumerate(reversed(msg3))))
+    else:
+        print("\n▷ No se dispone de los coeficientes del mensaje")
 
 
 def generar_vectores_prueba_rtl(rs,nombre_archivo="vectores_prueba_rtl.txt"):
@@ -563,10 +659,10 @@ if __name__=="__main__":
     #prueba_Ej6()
     #prueba_Ej7()
 
-    #"""
+
     pol_pri_gf8_bin="00011101"
     primitivo_gf8=int(pol_pri_gf8_bin,2)
     gf8=GF(m=8,p_x=primitivo_gf8) 
     rs=ReedSolomon(gf8,44, 28,0,2)
     generar_vectores_prueba_rtl(rs)
-    #"""
+    
