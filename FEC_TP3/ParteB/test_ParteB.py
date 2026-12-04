@@ -635,8 +635,7 @@ def generar_vectores_prueba_rtl(rs,nombre_archivo="vectores_prueba_rtl.txt"):
     ruta_archivo = os.path.join(carpeta, "vectores_prueba_rtl.txt")
 
     with open(ruta_archivo, "w") as archivo:
-    #with open(nombre_archivo, "w") as f:
-
+    
         archivo.write("# formato: rx_352b_hex msg_224b_hex err_352b_hex syn_128b_hex lambda_72b_hex omega_64b_hex "
                 "corregido no_corregible caso\n")
         
